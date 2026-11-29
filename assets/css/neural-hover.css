@@ -38,7 +38,16 @@
 .site-blocks-cover.neural-hover.neural-active::after { opacity: 1; }
 .site-blocks-cover.neural-hover > .container {
   position: relative;
+  z-index: 2;
+}
+.site-blocks-cover.neural-hover > .neural-flow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
+  pointer-events: none;
+  opacity: .9;
 }
 @media (hover: none), (pointer: coarse) {
   .site-blocks-cover.neural-hover::after { opacity: .42; }
