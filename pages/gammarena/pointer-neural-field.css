@@ -1,0 +1,24 @@
+/* --- Pointer-reactive neural field (adapted from Landon Amonett's canvas field) --- */
+:root {
+    --pointer-x: 50vw;
+    --pointer-y: 50vh;
+}
+.neural-overlay {
+    background:
+        radial-gradient(
+            560px circle at var(--pointer-x) var(--pointer-y),
+            rgba(6, 182, 212, 0.14) 0%,
+            rgba(168, 85, 247, 0.095) 34%,
+            rgba(234, 179, 8, 0.045) 58%,
+            transparent 76%
+        );
+    opacity: 0.95;
+    transition: opacity 220ms ease;
+    will-change: background;
+}
+@media (hover: none), (pointer: coarse) {
+    .neural-overlay { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .neural-overlay { transition: none; }
+}
