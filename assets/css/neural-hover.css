@@ -1,0 +1,57 @@
+/* Pointer-reactive neural glow for the three portfolio hero surfaces. */
+.site-blocks-cover.neural-hover {
+  --neural-x: 50%;
+  --neural-y: 50%;
+  --neural-a: 207, 184, 124;
+  --neural-b: 168, 85, 247;
+  isolation: isolate;
+  overflow: hidden;
+}
+.site-blocks-cover.neural-hover.index-cover {
+  --neural-a: 168, 85, 247;
+  --neural-b: 6, 182, 212;
+}
+.site-blocks-cover.neural-hover.labyrinth-cover {
+  --neural-a: 6, 182, 212;
+  --neural-b: 64, 230, 174;
+}
+.site-blocks-cover.neural-hover.info-cover {
+  --neural-a: 207, 184, 124;
+  --neural-b: 244, 170, 83;
+}
+.site-blocks-cover.neural-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 390px 350px at var(--neural-x) var(--neural-y),
+      rgba(var(--neural-a), .34) 0%,
+      rgba(var(--neural-b), .18) 35%,
+      transparent 78%),
+    radial-gradient(ellipse 650px 490px at var(--neural-x) var(--neural-y),
+      rgba(var(--neural-b), .08), transparent 80%);
+  opacity: .7;
+  transition: opacity 250ms ease;
+}
+.site-blocks-cover.neural-hover.neural-active::after { opacity: 1; }
+.site-blocks-cover.neural-hover > .container {
+  position: relative;
+  z-index: 2;
+}
+.site-blocks-cover.neural-hover > .neural-flow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .9;
+}
+@media (hover: none), (pointer: coarse) {
+  .site-blocks-cover.neural-hover::after { opacity: .42; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-blocks-cover.neural-hover::after { transition: none; }
+}
