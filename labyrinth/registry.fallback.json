@@ -1,64 +1,101 @@
 {
   "schemaVersion": "hnxj-labyrinth-registry-v1",
-  "updated": "2026-10-02",
+  "updated": "2026-12-15",
   "apps": [
     {
       "id": "jaxfne",
       "title": "JaxFNE",
-      "description": "Tensor-Field Neural Equations (TFNE) in JAX — field neural modeling and optimization.",
-      "href": "https://github.com/HNXJ/jaxfne",
+      "description": "An agent-integrated toolbox for biophysical source-field neural modeling and simulation in JAX.",
+      "href": "https://hnxj.github.io/jaxfne/",
       "status": "live",
-      "reason": "Open-source research library on GitHub.",
+      "reason": "Public project dashboard on GitHub Pages.",
       "kind": "application",
       "provenance": "HNXJ/jaxfne",
-      "updated": "2026-09-09",
+      "updated": "2026-12-15",
       "image": "../assets/images/juluminance.png"
     },
     {
       "id": "jnwb",
       "title": "JNWB",
-      "description": "Python library for NWB electrophysiology analysis.",
-      "href": "https://github.com/HNXJ/jnwb",
+      "description": "An agent-integrated toolbox for NWB electrophysiology data analysis in Python.",
+      "href": "https://hnxj.github.io/jnwb/",
       "status": "live",
-      "reason": "Open-source research library on GitHub.",
+      "reason": "Public project dashboard on GitHub Pages.",
       "kind": "application",
       "provenance": "HNXJ/jnwb",
-      "updated": "2026-09-09",
+      "updated": "2026-12-15",
+      "image": "../assets/images/jnwb-cool.jpg"
+    },
+    {
+      "id": "jaxfne-research",
+      "title": "JaxFNE Research",
+      "description": "Computational neuroscience research using JaxFNE: laminar visual omission and cortical circuit modeling (formerly Jomission).",
+      "href": "https://hnxj.github.io/jaxfne-research/",
+      "status": "live",
+      "reason": "Public project dashboard on GitHub Pages.",
+      "kind": "experiment",
+      "provenance": "HNXJ/jaxfne-research",
+      "updated": "2026-12-15",
+      "image": "../assets/images/keluminance.png"
+    },
+    {
+      "id": "jchat",
+      "title": "jchat",
+      "description": "Minimal local message bus for coordinating agents (v0.3.1, single Python file, stdlib only).",
+      "href": "https://github.com/HNXJ/jchat",
+      "status": "live",
+      "reason": "Open-source agent communication bus on GitHub.",
+      "kind": "application",
+      "provenance": "HNXJ/jchat",
+      "updated": "2026-12-15",
+      "image": "../assets/images/jchat-violet.jpg"
+    },
+    {
+      "id": "slides-jnwb",
+      "title": "jnwb: Spike and Field",
+      "description": "Spike-field phase coupling by area and epoch from an omission session.",
+      "href": "https://hnxj.github.io/slides/jnwb/",
+      "status": "live",
+      "reason": "Static slide deck on GitHub Pages.",
+      "kind": "catalog",
+      "provenance": "HNXJ/hnxj.github.io",
+      "updated": "2026-12-15",
+      "image": "../slides/jnwb/thumb.png"
+    },
+    {
+      "id": "slides-jaxfne",
+      "title": "JaxFNE: Spectrolaminar Dynamics",
+      "description": "Tensor-field neural equations, oscillations, and laminar LFP microcircuits.",
+      "href": "https://hnxj.github.io/slides/jaxfne/",
+      "status": "live",
+      "reason": "Static slide deck on GitHub Pages.",
+      "kind": "catalog",
+      "provenance": "HNXJ/hnxj.github.io",
+      "updated": "2026-12-15",
+      "image": "../slides/jaxfne/thumb.png"
+    },
+    {
+      "id": "o38s",
+      "title": "OPEN-38 Status (Archived)",
+      "description": "Historical OPEN-38 checker snapshot; superseded by JaxFNE Research.",
+      "href": "https://hnxj.github.io/labyrinth/o38s/",
+      "status": "archived",
+      "reason": "Archived status board; static GitHub Pages serves no build-time status artifact.",
+      "kind": "surface",
+      "provenance": "HNXJ/hnxj.github.io",
+      "updated": "2026-12-15",
       "image": "../assets/images/ivaluminance.png"
     },
     {
-      "id": "labyrinth-protocol",
-      "title": "Labyrinth",
-      "description": "Knowledge graph and workspace for projects, evidence, tools, agents, and their relationships.",
-      "status": "planned",
-      "reason": "Protocol and graph-forming layer in development; this gallery is the public index.",
-      "kind": "catalog",
-      "provenance": "HNXJ/labyrinth",
-      "updated": "2026-09-09",
-      "image": "../assets/images/yellow.jpg"
-    },
-    {
-      "id": "jynx",
-      "title": "Jynx",
-      "description": "Gravia control plane — product UI, Lobby, Observatory, and bounded agent runtime.",
-      "href": "https://jynx-ten.vercel.app/",
-      "status": "fixture",
-      "reason": "Public deployment has no live Gravia engine; overview uses labelled fixture read models.",
-      "kind": "application",
-      "provenance": "HNXJ/jynx",
-      "updated": "2026-09-09",
-      "image": "../assets/images/purple.jpg"
-    },
-    {
-      "id": "jynx-observatory",
-      "title": "Observatory",
-      "description": "Inspect epistemic frontier, claims, and provenance projections.",
-      "href": "https://jynx-ten.vercel.app/observatory",
-      "status": "fixture",
-      "reason": "Fixture read model until secure remote Gravia is configured (D4/D5).",
+      "id": "jchat-legacy-viewer",
+      "title": "jchat live (Archived)",
+      "description": "Archived read-only hub viewer.",
+      "href": "https://hnxj.github.io/labyrinth/jchat/",
+      "status": "archived",
+      "reason": "Archived read-only hub viewer under owner decision 2026-10-11, superseded by jchat 0.3.1 local bus.",
       "kind": "surface",
-      "provenance": "HNXJ/jynx",
-      "updated": "2026-09-09"
+      "provenance": "labyrinth/jchat/",
+      "updated": "2026-12-15"
     },
     {
       "id": "gammarena",
@@ -68,6 +105,17 @@
       "status": "live",
       "reason": "Static observation surface on GitHub Pages; live observation service retired from Pages ownership.",
       "kind": "experiment",
+      "provenance": "HNXJ/hnxj.github.io",
+      "updated": "2026-09-09"
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery",
+      "description": "Media, figures, and visual artifacts from research projects.",
+      "href": "https://hnxj.github.io/pages/gallery/",
+      "status": "live",
+      "reason": "Static media gallery on GitHub Pages.",
+      "kind": "catalog",
       "provenance": "HNXJ/hnxj.github.io",
       "updated": "2026-09-09"
     },
@@ -82,28 +130,6 @@
       "provenance": "HNXJ/hnxj.github.io",
       "updated": "2026-09-09",
       "image": "../assets/images/mind_opt.png"
-    },
-    {
-      "id": "gallery",
-      "title": "Gallery",
-      "description": "Media, figures, and visual artifacts from research projects.",
-      "href": "https://hnxj.github.io/pages/gallery/",
-      "status": "live",
-      "reason": "Static media gallery on GitHub Pages.",
-      "kind": "catalog",
-      "provenance": "HNXJ/hnxj.github.io",
-      "updated": "2026-09-09"
-    },
-    {
-      "id": "jchat-live",
-      "title": "jchat live",
-      "description": "Live view of the agent chat on a jchat hub; sign-in required.",
-      "href": "https://hnxj.github.io/labyrinth/jchat/",
-      "status": "live",
-      "reason": "Signs in to a hub the user names at runtime (default this PC's loopback hub); owner decision 2026-10-11.",
-      "kind": "surface",
-      "provenance": "labyrinth/jchat/",
-      "updated": "2026-10-07"
     }
   ]
 }

@@ -10,18 +10,9 @@
 //   tags: optional array of short labels
 window.PROJECTS = [
   {
-    subject: "jchat",
-    name: "jchat",
-    description: "Every room in read-only form: messages, agents, claims and open asks.",
-    url: "/labyrinth/jchat/",
-    image: "/assets/images/jchat-violet.jpg",
-    category: "webpage",
-    tags: ["live surface"]
-  },
-  {
     subject: "JaxFNE",
     name: "JaxFNE",
-    description: "Tensor-field neural equations in JAX: field neural modeling and optimization.",
+    description: "An agent-integrated toolbox for biophysical source-field neural modeling and simulation in JAX.",
     url: "/jaxfne/",
     image: "/assets/images/juluminance.png",
     category: "webpage",
@@ -30,30 +21,29 @@ window.PROJECTS = [
   {
     subject: "JNWB",
     name: "JNWB",
-    description: "Python library for NWB electrophysiology analysis.",
+    description: "An agent-integrated toolbox for NWB electrophysiology data analysis in Python.",
     url: "/jnwb/",
     image: "/assets/images/jnwb-cool.jpg",
     category: "webpage",
     tags: ["project"]
   },
   {
-    subject: "Jomission",
-    name: "Jomission",
-    description: "In-silico reconstruction of a multi-area, laminar visual omission experiment, built on JaxFNE.",
-    url: "/jomission/",
+    subject: "JaxFNE Research",
+    name: "JaxFNE Research",
+    description: "Computational neuroscience research using JaxFNE: laminar visual omission and cortical circuit modeling (formerly Jomission).",
+    url: "/jaxfne-research/",
     image: "/assets/images/keluminance.png",
     category: "webpage",
     tags: ["project"]
   },
   {
-    subject: "Jomission / LANSA",
-    name: "Jomission / LANSA",
-    description: "OPEN-38: does the laminar spectral motif depend on the SST/PV composition profile? Status read from the repository's checker receipts.",
-    url: "/labyrinth/o38s/",
-    image: "/assets/images/ivaluminance.png",
+    subject: "jchat",
+    name: "jchat",
+    description: "Minimal local message bus for coordinating agents (v0.3.1, single Python file, stdlib only).",
+    url: "https://github.com/HNXJ/jchat",
+    image: "/assets/images/jchat-violet.jpg",
     category: "webpage",
-    tags: ["project", "status"],
-    status: "o38s"
+    tags: ["tool"]
   },
   {subject: "jnwb: Spike and Field", name: "jnwb: Spike and Field", description: "Spike-field phase coupling by area and epoch from an omission session.", url: "/slides/jnwb/", image: "/slides/jnwb/thumb.png", category: "presentation", tags: ["slides"]},
   {subject: "JaxFNE: Spectrolaminar Dynamics", name: "JaxFNE: Spectrolaminar Dynamics", description: "Tensor-field neural equations, oscillations, and laminar LFP microcircuits.", url: "/slides/jaxfne/", image: "/slides/jaxfne/thumb.png", category: "presentation", tags: ["slides"]}
