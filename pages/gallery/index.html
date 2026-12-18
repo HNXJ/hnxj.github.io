@@ -126,6 +126,10 @@
     <script src="../../assets/js/aos.js"></script>
 
     <script>
+        if (window.AOS) {
+            AOS.init({ duration: 800, once: true });
+        }
+
         // Load gallery manifest and render items
         fetch('manifest.json')
             .then(response => response.json())
@@ -160,7 +164,7 @@
                         col.className = 'col-md-6 col-lg-4 mb-4';
 
                         col.innerHTML = `
-                            <a href="${item.filename}" target="_blank" class="gallery-item d-block">
+                            <a href="${item.filename}" target="_blank" rel="noopener noreferrer" class="gallery-item d-block">
                                 <div class="gallery-card-body">
                                     <div class="gallery-category">${item.category}</div>
                                     <h4 class="gallery-title">${item.title}</h4>
@@ -173,7 +177,7 @@
                     });
                 });
 
-                // Initialize AOS for animations
+                // Refresh AOS after gallery items render
                 if (window.AOS) {
                     AOS.refresh();
                 }
