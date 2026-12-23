@@ -158,8 +158,13 @@
   let filter = "all";
   function drawLedger() {
     const papers = L.papers.filter((p) => (filter === "all" || p.class === filter));
-    const crit = papers.flatMap((p) => p.criteria);
-    stats($("#led-stats"), [[String(papers.length), "replications"], [String(crit.filter((c) => c.verdict === "pass").length), "criteria passed"], [String(crit.filter((c) => c.verdict === "fail").length), "criteria failed"]]);
+    // Core-method checks of the library are counted apart from paper replications.
+    const tally = (rows, what) => {
+      const crit = rows.flatMap((p) => p.criteria);
+      const n = (v) => crit.filter((c) => c.verdict === v).length;
+      return rows.length ? [[String(rows.length), what], [`${n("pass")} / ${n("fail")}`, "their criteria: passed / failed"]] : [];
+    };
+    stats($("#led-stats"), [...tally(papers.filter((p) => p.class !== "core method"), "paper replications"), ...tally(papers.filter((p) => p.class === "core method"), "core-method checks")]);
     $("#led-body").replaceChildren(...papers.map((p) => {
       const cells = el("div", { class: "cells" }, p.criteria.map((c) => {
         const mark = c.verdict === "pass" ? "✓" : c.verdict === "fail" ? "✗" : "·";
