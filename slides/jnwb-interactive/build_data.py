@@ -20,6 +20,9 @@ import jnwb.testing as jt
 
 REPO = Path(sys.argv[1]).resolve()
 HERE = Path(__file__).resolve().parent
+# The recorded SHA must be the code that ran.
+assert Path(jnwb.__file__).resolve().is_relative_to(REPO), f"imported {jnwb.__file__}, not {REPO}"
+assert not subprocess.check_output(["git", "-C", str(REPO), "status", "--porcelain", "jnwb"], text=True).strip()
 FS = 1000.0
 
 
@@ -88,9 +91,13 @@ def smoothing_data():
         for name, f in (("causal", lambda r: jnwb.causal_exp_smooth(r, bin_ms, tau_ms=w)),
                         ("gauss", lambda r: jnwb.gaussian_smooth_rate(r, bin_ms, sigma_ms=w))):
             step = f(truth)
-            onset = crossing(t, step, lo + 0.05 * (hi - lo))
+            # A causal value is known at its bin's right edge; the symmetric kernel sits on the bin centre.
+            tc = t + bin_ms / 2 if name == "causal" else t
+            onset, half_ms = crossing(tc, step, lo + 0.05 * (hi - lo)), crossing(tc, step, half)
+            if name == "causal":
+                assert onset > 0 and abs(half_ms - w * np.log(2)) < 0.6
             row[name] = {"step": rnd(step, 2), "noisy": rnd(f(psth), 2),
-                         "half_ms": num(crossing(t, step, half), 1), "onset_ms": num(onset, 1)}
+                         "half_ms": num(half_ms, 1), "onset_ms": num(onset, 1)}
         widths[str(w)] = row
     return {"t": rnd(t, 1), "truth": rnd(truth, 1), "widths": widths, "trials": 40}
 
@@ -120,30 +127,36 @@ def decibel_data():
 
 # ---- zero-lag mixing --------------------------------------------------------
 def mixing_data():
-    n = int(60 * FS)
-    rng = np.random.default_rng(2)
-    spec = np.fft.rfft(rng.normal(size=n))
-    f = np.fft.rfftfreq(n, 1 / FS)
-    common = np.fft.irfft(np.where((f >= 8) & (f <= 12), spec, 0), n)
-    common /= common.std()
-    a, b = rng.normal(size=(2, n))
+    n, seeds, nperseg = int(60 * FS), 20, 1000  # 1 Hz bins, the same for both estimators
+    draws = []
+    for seed in range(seeds):
+        rng = np.random.default_rng(seed)
+        spec = np.fft.rfft(rng.normal(size=n))
+        f = np.fft.rfftfreq(n, 1 / FS)
+        common = np.fft.irfft(np.where((f >= 8) & (f <= 12), spec, 0), n)
+        draws.append((common / common.std(), *rng.normal(size=(2, n))))
     mix = [0.0, 0.25, 0.5, 1.0, 1.5, 2.0]
     out = {}
     for lag_ms in (0, 10, 25):
         rows = []
         for m in mix:
-            x = a + m * common
-            y = b + m * np.roll(common, int(lag_ms))
-            coh = jnwb.cross_area_coherence(x, y, fs=FS, freq_bands_hz={"alpha": (8.0, 12.0)}, n_surrogates=200)
-            w = jnwb.wpli(x, y, fs=FS, freq_range_hz=(8.0, 12.0))
-            rows.append({"coherence": num(coh["band_coherence"]["alpha"]), "wpli": num(w["wpli"]),
-                         "wpli_deb": num(w["wpli_debiased_sq"])})
+            vals = []
+            for common, a, b in draws:
+                x = a + m * common
+                y = b + m * np.roll(common, int(lag_ms))
+                coh = jnwb.cross_area_coherence(x, y, fs=FS, freq_bands_hz={"alpha": (8.0, 12.0)}, n_surrogates=1,
+                                                nperseg=nperseg)
+                w = jnwb.wpli(x, y, fs=FS, freq_range_hz=(8.0, 12.0), nperseg=nperseg)
+                vals.append((coh["band_coherence"]["alpha"], w["wpli"], w["wpli_debiased_sq"]))
+            rows.append(dict(zip(("coherence", "wpli", "wpli_deb"), (num(v) for v in np.mean(vals, 0)))))
         out[str(lag_ms)] = rows
     # Controls: shared signal at zero lag raises coherence only; a lag raises both.
     assert out["0"][-1]["coherence"] > 0.5 and out["0"][-1]["wpli"] < 0.3
     assert out["25"][-1]["wpli"] > 0.8
+    assert max(abs(r["wpli_deb"]) for r in out["0"]) < 0.02
+    common, a, b = draws[0]
     example = {"x": rnd((a + 1.5 * common)[:600], 2), "y": rnd((b + 1.5 * common)[:600], 2)}
-    return {"mix": mix, "lags": out, "example": example, "seconds": 60}
+    return {"mix": mix, "lags": out, "example": example, "seconds": 60, "seeds": seeds}
 
 
 # ---- spike-field consistency ------------------------------------------------
@@ -181,7 +194,7 @@ def signflip_data():
             assert np.isclose(np.mean(np.abs(null) >= abs(obs) - 1e-12), p)
             lim = float(np.abs(null).max()) * 1.001
             counts, edges = np.histogram(null, bins=41, range=(-lim, lim))
-            cells[f"{n}|{d}"] = {"obs": num(obs), "p": num(p, 6), "floor": num(floor, 6),
+            cells[f"{n}|{d}"] = {"obs": num(obs), "p": float(f"{p:.6g}"), "floor": float(f"{floor:.6g}"),
                                  "edges": rnd(edges, 4), "counts": counts.tolist(), "diffs": rnd(diffs, 2)}
     return {"ns": ns, "effects": effects, "cells": cells}
 
@@ -217,9 +230,12 @@ def laminar_data():
     snrs, seeds = [0.3, 1.0, 3.0, 5.0, 7.0, 10.0, 30.0], 40
     cells = {}
     for snr in snrs:
-        errs, accepted, shown = [], 0, None
+        errs, accepted, shown, ratio = [], 0, None, []
         for seed in range(seeds):
             motif = jt.synth_laminar_motif(24, 5000, FS, c_crossover=11.5, pitch_um=100.0, snr=snr, rng=seed)
+            # snr is a gain on the motif, not a ratio; the same seed at gain 0 gives the background alone.
+            background = jt.synth_laminar_motif(24, 5000, FS, c_crossover=11.5, pitch_um=100.0, snr=0.0, rng=seed).lfp
+            ratio.append(np.median((motif.lfp - background).std(-1) / background.std(-1)))
             freqs, psd = jnwb.compute_psd(motif.lfp, FS, axis=-1)
             res = jnwb.vflip(psd, freqs, contact_spacing_um=100.0)
             if res.accepted:
@@ -233,7 +249,7 @@ def laminar_data():
                          "low": band(8, 30), "high": band(50, 150),
                          "score": num(res.support_score, 2), "reason": res.rejection_reason,
                          "crossover": num(res.crossover_contact, 2) if res.accepted else None}
-        cells[str(snr)] = {**shown, "accept_rate": num(accepted / seeds), "median_error": num(np.median(errs), 2) if errs else None}
+        cells[str(snr)] = {**shown, "sd_ratio": num(np.median(ratio), 2), "accept_rate": num(accepted / seeds), "median_error": num(np.median(errs), 2) if errs else None}
     noise = 0
     for seed in range(seeds):
         x = np.random.default_rng(seed).normal(size=(24, 5000))

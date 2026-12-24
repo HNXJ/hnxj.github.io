@@ -45,7 +45,7 @@ signals = jtfne.simulate(model)     # spikes, V_m, sources, field</pre>
 
 <section class="slide" id="s-emitter" data-title="One emitter">
   <h2>One emitter: the Izhikevich neuron</h2>
-  <p>Two variables, a voltage <i>v</i> and a recovery <i>u</i>: dv/dt = 0.04v² + 5v + 140 − u + I, du/dt = a(bv − u). After a spike, v → c and u → u + d. The VIP preset swaps 5v + 140 for 4.1v + 108. Four presets stand in for four cell classes; the names label dynamics, not verified cell identity.</p>
+  <p>Two variables, a voltage <i>v</i> and a recovery <i>u</i>: dv/dt = 0.04v² + 5v + 140 − u + I, du/dt = a(bv − u). After a spike, v → c and u → u + d. The VIP preset swaps 5v + 140 for 4.1v + 108. Four presets stand in for four cell classes; the names label dynamics, not verified cell identity. Here dt = 0.25 ms.</p>
   <div class="controls" id="em-controls"></div>
   <div class="panel"><div class="chart" id="em-trace"></div></div>
   <div class="stats" id="em-stats"></div>
@@ -53,7 +53,7 @@ signals = jtfne.simulate(model)     # spikes, V_m, sources, field</pre>
 
 <section class="slide" id="s-fi" data-title="f–I curves">
   <h2>Drive in, rate out</h2>
-  <p>Firing rate against constant drive, measured over the last 1.5 s of a 2 s run.</p>
+  <p>Firing rate against constant drive, measured over the last 1.5 s of a 2 s run, dt = 0.25 ms.</p>
   <div class="quiz" data-answer="2">
     <b>Predict first.</b> At drive 5, which class fires fastest?
     <div class="seg"><button type="button" data-option>E</button><button type="button" data-option>PV</button><button type="button" data-option>SST</button><button type="button" data-option>VIP</button></div>
@@ -85,13 +85,13 @@ signals = jtfne.simulate(model)     # spikes, V_m, sources, field</pre>
   <div class="quiz" data-answer="1">
     <b>Predict first.</b> At drive ×1, remove all recurrent synapses (weight ×0). The spike count…
     <div class="seg"><button type="button" data-option>roughly halves</button><button type="button" data-option>changes by under 1%</button><button type="button" data-option>drops to zero</button></div>
-    <p class="answer"><span class="verdict"></span>Under 1%: at its default weight this column is carried by drive and noise. Recurrence starts to matter near ×5. Check a mechanism by removing it before attributing activity to it.</p>
+    <p class="answer"><span class="verdict"></span>Under 1%: at its default weight this column is carried by its baseline drive. At drive ×0 only the opening burst remains, set off by the random initial voltages. Recurrence starts to matter near ×5. Check a mechanism by removing it before attributing activity to it.</p>
   </div>
   <div class="controls" id="net-controls"></div>
   <div class="panel"><div class="legend" id="net-legend"></div><div class="chart" id="net-raster"></div></div>
   <div class="panel"><h3>Population rate (all neurons, 5 ms bins)</h3><div class="chart" id="net-rate"></div></div>
   <div class="stats" id="net-stats"></div>
-  <p class="note">The raster shows every 4th neuron, grouped by class. Rates and totals use all neurons.</p>
+  <p class="note">The raster shows every 4th neuron, grouped by class. Rates and totals use all neurons; class rates leave out the first 100 ms.</p>
 </section>
 
 <section class="slide" id="s-field" data-title="Source to field">
@@ -117,9 +117,9 @@ signals = jtfne.simulate(model)     # spikes, V_m, sources, field</pre>
   <p>Published models ported into jaxfne, and checks of the library's own methods, scored against criteria. Each square is one criterion: ✓ passed, ✗ failed. Choose a square to read its claim.</p>
   <div class="controls" id="led-controls"></div>
   <div class="stats" id="led-stats"></div>
-  <div class="panel" id="led-claim">Choose a square.</div>
+  <div class="panel" id="led-claim" aria-live="polite">Choose a square.</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Entry</th><th>Class</th><th>Criteria</th></tr></thead><tbody id="led-body"></tbody></table></div>
-  <p class="note">Copied from the replication dashboard's data file; this slide scores nothing. A running simulation is not a reproduction.</p>
+  <p class="note">Copied from the replication dashboard's data file; this slide scores nothing. “Pending” means scored without a pass, not unscored; “in progress” has no signed preregistration scored yet. A running simulation is not a reproduction.</p>
 </section>
 
 <section class="slide" id="s-next" data-title="Try it">

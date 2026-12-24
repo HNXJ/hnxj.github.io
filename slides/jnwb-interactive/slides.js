@@ -102,11 +102,12 @@
 
   /* sign flip */
   const G = D.signflip;
+  const pfmt = (p) => (p < 0.001 ? p.toExponential(1) : fmt(p, 4));
   const flip = { n: 5, d: 1 };
   const dkey = (d) => (Number.isInteger(d) ? d.toFixed(1) : String(d));
   function drawFlip() {
     const c = G.cells[`${flip.n}|${dkey(flip.d)}`];
-    stats($("#flip-stats"), [[fmt(c.obs, 2), "observed mean difference"], [fmt(c.p, 4), "p, two-sided"], [fmt(c.floor, 4), "smallest possible p"]]);
+    stats($("#flip-stats"), [[fmt(c.obs, 2), "observed mean difference"], [pfmt(c.p), "p, two-sided"], [pfmt(c.floor), "smallest possible p"]]);
     hist($("#flip-hist"), { edges: c.edges, counts: c.counts, xlabel: "mean difference under sign flips", marks: [{ x: c.obs, text: "observed" }, { x: -c.obs, text: "", dash: "4 3" }], label: "null distribution" });
     $("#flip-note").textContent = c.floor > 0.05 ? `With ${flip.n} pairs no result, however clean, can reach p < 0.05 two-sided: the floor is 2 / 2^${flip.n}.` : `The floor is 2 / 2^${flip.n}. A p at the floor means every difference pointed the same way.`;
   }
@@ -145,7 +146,7 @@
     const c = L.cells[skey(snr)];
     stats($("#lam-stats"), [
       [c.accepted ? "contact " + fmt(c.crossover, 2) : "refused", c.accepted ? "first recording" : "first recording: " + c.reason.replace(/_/g, " ")],
-      [fmt(c.score, 2), "support score (needs 3.75)"], [pct(c.accept_rate), "of 40 recordings accepted"],
+      [fmt(c.sd_ratio, 2), "motif SD / background SD"], [fmt(c.score, 2), "support score (needs 3.75)"], [pct(c.accept_rate), "of 40 recordings accepted"],
       [c.median_error === null ? "–" : c.median_error + " contacts", "median error when accepted"]
     ]);
     legend($("#lam-legend"), [["8–30 Hz", "--c1"], ["50–150 Hz", "--c2"]]);
@@ -160,13 +161,13 @@
       marks: c.accepted ? [{ row: c.crossover }] : [], label: "relative power by contact and frequency"
     });
     lines($("#lam-rate"), {
-      label: "acceptance rate against signal to noise", height: 200,
-      x: { label: "signal-to-noise", short: "SNR", log: true }, y: { label: "share accepted", domain: [0, 1.05] },
+      label: "acceptance rate against motif gain", height: 200,
+      x: { label: "motif gain (snr=)", short: "gain", log: true }, y: { label: "share accepted", domain: [0, 1.05] },
       vlines: [{ x: snr }],
       series: [{ name: "accepted", x: L.snrs, y: L.snrs.map((v) => L.cells[skey(v)].accept_rate), points: true }]
     });
   }
-  slider($("#lam-controls"), { label: "Signal-to-noise", values: L.snrs, value: 10, onchange: (v) => { snr = v; drawLam(); } });
+  slider($("#lam-controls"), { label: "Motif gain (snr=)", values: L.snrs, value: 10, onchange: (v) => { snr = v; drawLam(); } });
   onSlide("s-lam", drawLam);
 
   /* time-frequency */
@@ -176,7 +177,7 @@
     const c = T.cycles[cycles];
     stats($("#tfr-stats"), [[c.sigma_t_ms_10hz + " ms", "time blur σₜ at 10 Hz"], [c.sigma_f_hz_10hz + " Hz", "frequency blur σ_f at 10 Hz"]]);
     lines($("#tfr-signal"), {
-      label: "the signal", height: 150, x: { label: "time (ms)", short: "t", domain: [0, 2000] }, y: { label: "signal" },
+      label: "the signal", height: 150, right: 66, x: { label: "time (ms)", short: "t", domain: [0, 2000] }, y: { label: "signal" },
       series: [{ name: "x", x: T.signal.map((_, i) => i * T.signal_dt_ms), y: T.signal, width: 1 }]
     });
     heat($("#tfr-heat"), {

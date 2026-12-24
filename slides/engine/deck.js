@@ -66,12 +66,15 @@
   function quiz(host) {
     const right = +host.dataset.answer;
     const buttons = $$("[data-option]", host);
+    const status = el("p", { class: "sr", role: "status" });
+    host.append(status);
     buttons.forEach((b, i) => {
       b.onclick = () => {
         host.classList.add("done");
         buttons.forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
         const verdict = $(".verdict", host);
         if (verdict) verdict.textContent = i === right ? "Yes. " : "Not quite. ";
+        status.textContent = $(".answer", host).textContent;
       };
     });
   }
@@ -107,7 +110,7 @@
   /* ---- lines (optionally with points and bands) -------------------------- */
   function lines(host, o) {
     const { w, h, tip } = frame(host, o.height || 260);
-    const M = { l: o.y.ticks ? 70 : 52, r: 16, t: 8, b: 36 };
+    const M = { l: o.y.ticks ? 70 : 52, r: o.right || 16, t: 8, b: 36 };
     const logx = !!o.x.log;
     const tx = (v) => (logx ? Math.log10(v) : v);
     const xd = o.x.domain || extent(o.series.map((s) => s.x));
@@ -354,7 +357,7 @@
       paint();
     };
     window.addEventListener("keydown", (e) => {
-      if (/^(INPUT|BUTTON|SELECT|SUMMARY|TEXTAREA)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(at + 1); }
       else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(at - 1); }
       else if (e.key === "Home") go(0);
@@ -366,6 +369,11 @@
       width = window.innerWidth;
       clearTimeout(timer); timer = setTimeout(paint, 120);
     });
+    // Print lays out every slide, so draw the ones not yet visited.
+    window.addEventListener("beforeprint", () => {
+      slides.forEach((s) => { s.classList.add("on"); for (const fn of painters.get(s.id) || []) fn(); });
+    });
+    window.addEventListener("afterprint", () => go(at));
     window.addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== at) go(n - 1); });
     go((parseInt(location.hash.slice(1), 10) || 1) - 1);
   }

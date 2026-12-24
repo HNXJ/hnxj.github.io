@@ -105,7 +105,7 @@
       x: { label: "time (ms)", short: "t", domain: [0, 1000] }, y: { label: "Hz", zero: true },
       series: [{ name: "rate", x: run.pop.map((_, i) => i * 5 + 2.5), y: run.pop, width: 1.5 }]
     });
-    stats($("#net-stats"), [[run.total_spikes.toLocaleString("en-US"), "spikes, all neurons"], ...CLS.map((c) => [fmt(run.rate[c]) + " Hz", c + " mean rate"])]);
+    stats($("#net-stats"), [[run.total_spikes.toLocaleString("en-US"), "spikes, all neurons"], ...CLS.map((c) => [fmt(run.rate[c]) + " Hz", c + " rate after 100 ms"])]);
   }
   seg($("#net-controls"), { label: "Drive ×", options: C.drive_gains, value: 1, onchange: (v) => { net.drive = v; drawNet(); } });
   seg($("#net-controls"), { label: "Recurrent weight ×", options: C.rec_gains, value: 1, onchange: (v) => { net.rec = v; drawNet(); } });
@@ -175,7 +175,7 @@
       return el("tr", null, el("td", null, p.title), el("td", null, p.class), el("td", null, p.criteria.length ? cells : "none scored"));
     }));
   }
-  seg($("#led-controls"), { label: "Class", options: ["all", ...classes], value: "all", onchange: (v) => { filter = v; drawLedger(); } });
+  seg($("#led-controls"), { label: "Class", options: ["all", ...classes], value: "all", onchange: (v) => { filter = v; $("#led-claim").textContent = "Choose a square."; drawLedger(); } });
   onSlide("s-ledger", drawLedger);
 
   window.Deck.start();

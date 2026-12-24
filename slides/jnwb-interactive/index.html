@@ -26,7 +26,7 @@
     <li>Permutation floors and false discovery rate.</li>
     <li>Laminar crossover, and time-frequency resolution.</li>
   </ul>
-  <p class="note">All signals here are synthetic. Every number was computed beforehand by jnwb (with NumPy to make the signals); the controls choose among those results.</p>
+  <p class="note">All signals here are synthetic. Every number was computed beforehand with jnwb and NumPy; the controls choose among those results.</p>
   <p class="note" id="provenance"></p>
   <p class="note">Arrow keys move between slides.</p>
 </section>
@@ -84,10 +84,10 @@ st   = jnwb.unit_spike_times("tutorial.nwb", 0)     # seconds</pre>
   <div class="quiz" data-answer="0">
     <b>Predict first.</b> The shared signal arrives with no lag. What rises?
     <div class="seg"><button type="button" data-option>coherence only</button><button type="button" data-option>wPLI only</button><button type="button" data-option>both</button></div>
-    <p class="answer"><span class="verdict"></span>Coherence only. wPLI weighs the imaginary part of the cross-spectrum, which zero-lag mixing does not have. Add a lag and both rise: wPLI cannot tell a delayed common input from a connection.</p>
+    <p class="answer"><span class="verdict"></span>Coherence only. wPLI weighs the imaginary part of the cross-spectrum, which zero-lag mixing does not have. Raw wPLI is biased above zero at any m; the debiased line stays near 0. Add a lag and both rise: wPLI cannot tell a delayed common input from a connection.</p>
   </div>
   <div class="controls" id="mix-controls"></div>
-  <div class="panel"><div class="legend" id="mix-legend"></div><div class="chart" id="mix-chart"></div></div>
+  <div class="panel"><div class="legend" id="mix-legend"></div><div class="chart" id="mix-chart"></div><p class="note">Mean of 20 simulated 60 s recordings per point; both measures use 1 s segments (1 Hz bins).</p></div>
   <div class="panel"><h3>600 ms of the two channels at m = 1.5, lag 0</h3><div class="chart" id="mix-example"></div></div>
 </section>
 
@@ -123,18 +123,18 @@ st   = jnwb.unit_spike_times("tutorial.nwb", 0)     # seconds</pre>
 
 <section class="slide" id="s-lam" data-title="Laminar crossover">
   <h2>Laminar crossover: accept, or refuse</h2>
-  <p>A synthetic 24-contact probe with gamma power superficial, beta power deep, and a true crossover at contact 11.5. <code>vflip</code> estimates it from the spectrum, or declines to.</p>
+  <p>A synthetic 24-contact probe with gamma power superficial, beta power deep, and a true crossover at contact 11.5. <code>vflip</code> estimates it from the spectrum, or declines to. The generator's <code>snr</code> argument is a gain on the motif, not a ratio; the measured ratio is shown below.</p>
   <div class="quiz" data-answer="0">
-    <b>Predict first.</b> At signal-to-noise 3, how often does it return a crossover?
+    <b>Predict first.</b> At motif gain 3, how often does it return a crossover?
     <div class="seg"><button type="button" data-option>never, in 40 recordings</button><button type="button" data-option>about half the time</button><button type="button" data-option>always</button></div>
-    <p class="answer"><span class="verdict"></span>Never: the support score stays below threshold. On pure noise it also refuses.</p>
+    <p class="answer"><span class="verdict"></span>Never: at that gain the motif is about a tenth of the background in SD, and the support score stays below threshold. On pure noise it also refuses.</p>
   </div>
   <div class="controls" id="lam-controls"></div>
   <div class="stats" id="lam-stats"></div>
   <div class="panel"><h3>First recording: relative power by contact, averaged over two bands</h3><div class="legend" id="lam-legend"></div><div class="chart" id="lam-profile"></div></div>
   <div class="panel"><h3>Same recording by contact and frequency (dashed: estimate, when accepted)</h3><div class="chart" id="lam-heat"></div></div>
   <div class="panel"><h3>Share of 40 recordings accepted</h3><div class="chart" id="lam-rate"></div></div>
-  <p class="note">Accepted is not exact: the median error over 5 s recordings is still above one contact at signal-to-noise 30. Which layer a contact sits in still needs orientation and anatomy.</p>
+  <p class="note">Accepted is not exact: the median error over 5 s recordings is still above one contact at motif gain 30. Which layer a contact sits in still needs orientation and anatomy.</p>
 </section>
 
 <section class="slide" id="s-tfr" data-title="Time and frequency">

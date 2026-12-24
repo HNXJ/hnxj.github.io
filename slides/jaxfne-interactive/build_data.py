@@ -71,6 +71,8 @@ def column_data():
     assert np.array_equal(np.asarray(run().spikes), np.asarray(base.spikes))
     assert not np.array_equal(np.asarray(run(rec_gain=0.0).spikes), np.asarray(base.spikes))
     assert not np.array_equal(np.asarray(run(drive_gain=0.0).spikes), np.asarray(base.spikes))
+    # Without drive or recurrence the model's noise alone sustains no firing.
+    assert not np.asarray(run(0.0, 0.0).spikes)[200:].any()
 
     labels = np.asarray(emitter.labels)
     layers = np.asarray(emitter.layer_labels)
@@ -87,7 +89,8 @@ def column_data():
             runs[f"{dg}|{rg}"] = {
                 "t": (t * 0.5).astype(float).tolist(), "n": n.tolist(),
                 "total_spikes": int(spk.sum()),
-                "rate": {c: round(float(spk[:, labels == c].mean() / 0.0005), 2) for c in CLASSES},
+                # After 100 ms, past the burst set off by the random initial voltages.
+                "rate": {c: round(float(spk[200:, labels == c].mean() / 0.0005), 2) for c in CLASSES},
                 "pop": rnd(spk.reshape(200, 10, -1).mean((1, 2)) / 0.0005, 2),
             }
 
@@ -123,6 +126,9 @@ def ledger_data():
         for p in d["papers"]]}
 
 
+# The recorded SHA must be the code that ran.
+assert Path(jtfne.__file__).resolve().is_relative_to(REPO), f"imported {jtfne.__file__}, not {REPO}"
+assert not subprocess.check_output(["git", "-C", str(REPO), "status", "--porcelain", "jaxfne"], text=True).strip()
 sha = subprocess.check_output(["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True).strip()
 data = {"meta": {"jaxfne": jtfne.__version__, "sha": sha, "seed": 0},
         "emitter": emitter_data(), "column": column_data(), "ledger": ledger_data()}

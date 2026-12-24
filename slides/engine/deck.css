@@ -60,6 +60,7 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;pad
 .tip{position:absolute;pointer-events:none;background:var(--page);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12.5px;white-space:pre;z-index:5;display:none;font-variant-numeric:tabular-nums}
 .quiz{border-left:3px solid var(--accent);padding:6px 0 6px 14px;margin:18px 0 6px}
 .quiz .seg{margin:8px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .quiz .answer{display:none}
 .quiz.done .answer{display:block}
 table{border-collapse:collapse;font-size:13.5px;margin:8px 0}
