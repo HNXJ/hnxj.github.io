@@ -45,8 +45,6 @@ window.PROJECTS = [
     category: "webpage",
     tags: ["tool"]
   },
-  {subject: "jnwb: Spike and Field", name: "jnwb: Spike and Field", description: "Spike-field phase coupling by area and epoch from an omission session.", url: "/slides/jnwb/", image: "/slides/jnwb/thumb.png", category: "presentation", tags: ["slides"]},
-  {subject: "JaxFNE: Spectrolaminar Dynamics", name: "JaxFNE: Spectrolaminar Dynamics", description: "Tensor-field neural equations, oscillations, and laminar LFP microcircuits.", url: "/slides/jaxfne/", image: "/slides/jaxfne/thumb.png", category: "presentation", tags: ["slides"]},
   {subject: "jnwb, interactively", name: "jnwb, interactively", description: "Analysis choices that change the answer, each on a signal with known truth.", url: "/slides/jnwb-interactive/", image: "/slides/jnwb-interactive/thumb.png", category: "presentation", tags: ["slides"]},
   {subject: "jaxfne, interactively", name: "jaxfne, interactively", description: "From one model neuron to a laminar field readout, with the replication record.", url: "/slides/jaxfne-interactive/", image: "/slides/jaxfne-interactive/thumb.png", category: "presentation", tags: ["slides"]}
 ];
