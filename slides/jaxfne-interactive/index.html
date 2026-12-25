@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jaxfne, interactively · Slides</title>
+<link rel="icon" href="/assets/icons/ico1.jpg">
+<link rel="stylesheet" href="../engine/deck.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <a href="../../labyrinth/">← Labyrinth</a>
+  <span class="title">jaxfne, interactively</span>
+  <button type="button" id="theme">Light / dark</button>
+</header>
+<main>
+
+<section class="slide" id="s-title" data-title="What this covers">
+  <h1>jaxfne, interactively</h1>
+  <p class="lead">How a model neuron becomes a population, a current source, and a laminar field readout.</p>
+  <ul>
+    <li>Drive single emitters and read their spikes.</li>
+    <li>See what the integration step does to spike times.</li>
+    <li>Turn a 1000-neuron column's drive and recurrence up and down.</li>
+    <li>Follow sources to 16 depth contacts, then to current source density.</li>
+    <li>Read the replication record, failures included.</li>
+  </ul>
+  <p class="note">Every trace and number was computed by jaxfne beforehand; the controls choose among those runs. Values are <b>relative, uncalibrated proxies</b>: they are not microvolts, and nothing here is a fit to data.</p>
+  <p class="note" id="provenance"></p>
+  <p class="note">Arrow keys move between slides.</p>
+</section>
+
+<section class="slide" id="s-grammar" data-title="One grammar">
+  <h2>One grammar, from cell to observation</h2>
+  <p>A model is described once, built, simulated, then read through probes. Choose a stage.</p>
+  <div class="controls" id="stage-pick"></div>
+  <div class="panel"><h3 id="stage-name"></h3><p id="stage-text"></p></div>
+  <pre>import jaxfne as jtfne
+
+tensor  = jtfne.load_canonical_neuronal_tensor("canonical-v1-column-1000n")
+model   = jtfne.construct(tensor, jtfne.RuntimeConfiguration(seed=0, duration_ms=1000.0, dt_ms=0.5))
+signals = jtfne.simulate(model)     # spikes, V_m, sources, field</pre>
+</section>
+
+<section class="slide" id="s-emitter" data-title="One emitter">
+  <h2>One emitter: the Izhikevich neuron</h2>
+  <p>Two variables, a voltage <i>v</i> and a recovery <i>u</i>: dv/dt = 0.04v² + 5v + 140 − u + I, du/dt = a(bv − u). After a spike, v → c and u → u + d. The VIP preset swaps 5v + 140 for 4.1v + 108. Four presets stand in for four cell classes; the names label dynamics, not verified cell identity. Here dt = 0.25 ms.</p>
+  <div class="controls" id="em-controls"></div>
+  <div class="panel"><div class="chart" id="em-trace"></div></div>
+  <div class="stats" id="em-stats"></div>
+</section>
+
+<section class="slide" id="s-fi" data-title="f–I curves">
+  <h2>Drive in, rate out</h2>
+  <p>Firing rate against constant drive, measured over the last 1.5 s of a 2 s run, dt = 0.25 ms.</p>
+  <div class="quiz" data-answer="2">
+    <b>Predict first.</b> At drive 5, which class fires fastest?
+    <div class="seg"><button type="button" data-option>E</button><button type="button" data-option>PV</button><button type="button" data-option>SST</button><button type="button" data-option>VIP</button></div>
+    <p class="answer"><span class="verdict"></span>SST. Its larger b (0.25) makes it more excitable near threshold. PV catches up and passes it at higher drive.</p>
+  </div>
+  <div class="controls" id="fi-controls"></div>
+  <div class="panel"><div class="legend" id="fi-legend"></div><div class="chart" id="fi-chart"></div></div>
+  <div class="stats" id="fi-stats"></div>
+</section>
+
+<section class="slide" id="s-dt" data-title="The time step">
+  <h2>The time step is part of the model</h2>
+  <p>jaxfne advances this emitter by forward Euler. Same neuron (E preset, drive 10, 300 ms), five step sizes: each row of dots is one run.</p>
+  <div class="panel"><div class="chart" id="dt-chart"></div></div>
+  <div class="stats" id="dt-stats"></div>
+  <p>Spikes drift later as the step grows: from 0.25 ms on, the eighth spike falls outside the 300 ms window. Report <code>dt_ms</code> with any spike-timing result, and halve it to check that a conclusion holds.</p>
+</section>
+
+<section class="slide" id="s-column" data-title="A laminar column">
+  <h2>A laminar column</h2>
+  <p>The canonical V1 column: each dot is a neuron, placed by lateral position and depth. One panel per class.</p>
+  <div class="quad" id="col-quad"></div>
+  <div class="stats" id="col-stats"></div>
+</section>
+
+<section class="slide" id="s-raster" data-title="Drive and recurrence">
+  <h2>What moves this network?</h2>
+  <p>One second of the column. Scale every neuron's baseline drive, or every recurrent synaptic weight.</p>
+  <div class="quiz" data-answer="1">
+    <b>Predict first.</b> At drive ×1, remove all recurrent synapses (weight ×0). The spike count…
+    <div class="seg"><button type="button" data-option>roughly halves</button><button type="button" data-option>changes by under 1%</button><button type="button" data-option>drops to zero</button></div>
+    <p class="answer"><span class="verdict"></span>Under 1%: at its default weight this column is carried by its baseline drive. At drive ×0 only the opening burst remains, set off by the random initial voltages. Recurrence starts to matter near ×5. Check a mechanism by removing it before attributing activity to it.</p>
+  </div>
+  <div class="controls" id="net-controls"></div>
+  <div class="panel"><div class="legend" id="net-legend"></div><div class="chart" id="net-raster"></div></div>
+  <div class="panel"><h3>Population rate (all neurons, 5 ms bins)</h3><div class="chart" id="net-rate"></div></div>
+  <div class="stats" id="net-stats"></div>
+  <p class="note">The raster shows every 4th neuron, grouped by class. Rates and totals use all neurons; class rates leave out the first 100 ms.</p>
+</section>
+
+<section class="slide" id="s-field" data-title="Source to field">
+  <h2>From sources to depth contacts</h2>
+  <p>Each neuron emits a current-like source. A fixed Gaussian kernel weights sources by depth to give each of 16 contacts its proxy signal: φ = q Kᵀ. This is a projection, not a volume-conductor solve.</p>
+  <div class="controls" id="fld-controls"></div>
+  <div class="panel"><h3>What the chosen contact listens to (weight per neuron, by depth)</h3><div class="chart" id="fld-kernel"></div></div>
+  <div class="panel"><h3>Field proxy over depth and time (dashed: chosen contact)</h3><div class="chart" id="fld-heat"></div></div>
+  <div class="panel"><h3>Signal at the chosen contact</h3><div class="chart" id="fld-trace"></div></div>
+  <p class="note" id="fld-same"></p>
+</section>
+
+<section class="slide" id="s-csd" data-title="Current source density">
+  <h2>Current source density</h2>
+  <p>The second difference along depth, CSD[c] = −(φ[c+1] − 2φ[c] + φ[c−1]) / Δz², without a conductivity term. It suppresses what neighbouring contacts share and keeps local differences.</p>
+  <div class="controls" id="csd-controls"></div>
+  <div class="panel"><div class="chart" id="csd-heat"></div></div>
+  <p class="note">Depth here is normalized (0 to 1 of the column) in Δz, so the amplitude is relative. The first and last contacts use edge padding: the color limits come from the 14 interior contacts and the edge rows clip.</p>
+</section>
+
+<section class="slide" id="s-ledger" data-title="What reproduces">
+  <h2>What reproduces, and what does not</h2>
+  <p>Published models ported into jaxfne, and checks of the library's own methods, scored against criteria. Each square is one criterion: ✓ passed, ✗ failed. Choose a square to read its claim.</p>
+  <div class="controls" id="led-controls"></div>
+  <div class="stats" id="led-stats"></div>
+  <div class="panel" id="led-claim" aria-live="polite">Choose a square.</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Entry</th><th>Class</th><th>Criteria</th></tr></thead><tbody id="led-body"></tbody></table></div>
+  <p class="note">Copied from the replication dashboard's data file; this slide scores nothing. “Pending” means scored without a pass, not unscored; “in progress” has no signed preregistration scored yet. A running simulation is not a reproduction.</p>
+</section>
+
+<section class="slide" id="s-next" data-title="Try it">
+  <h2>Try it</h2>
+  <pre>pip install "jaxfne[viz]"</pre>
+  <pre>import dataclasses, jaxfne as jtfne
+
+model = jtfne.construct(jtfne.load_canonical_neuronal_tensor("canonical-v1-column-1000n"),
+                        jtfne.RuntimeConfiguration(seed=0, duration_ms=1000.0, dt_ms=0.5))
+edges = model.params["edge_list"]
+cut   = dataclasses.replace(edges, weight_magnitude=edges.weight_magnitude * 0)   # ablate recurrence
+quiet = dataclasses.replace(model, params={**model.params, "edge_list": cut})
+print(jtfne.simulate(model).spikes.sum(), jtfne.simulate(quiet).spikes.sum())</pre>
+  <ul>
+    <li><a href="https://jaxfne.readthedocs.io/">Documentation</a></li>
+    <li><a href="https://hnxj.github.io/jaxfne/dashboard/">Replication dashboard</a></li>
+    <li><a href="https://github.com/HNXJ/jaxfne">Source</a></li>
+    <li><a href="../jnwb-interactive/">Companion deck: jnwb, interactively</a></li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  <button type="button" id="prev">← Prev</button>
+  <div class="dots" id="dots"></div>
+  <span id="counter"></span>
+  <button type="button" id="next">Next →</button>
+</footer>
+<script src="../engine/deck.js"></script>
+<script src="data.js"></script>
+<script src="slides.js"></script>
+</body>
+</html>

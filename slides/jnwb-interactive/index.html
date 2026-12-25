@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jnwb, interactively · Slides</title>
+<link rel="icon" href="/assets/icons/ico1.jpg">
+<link rel="stylesheet" href="../engine/deck.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <a href="../../labyrinth/">← Labyrinth</a>
+  <span class="title">jnwb, interactively</span>
+  <button type="button" id="theme">Light / dark</button>
+</header>
+<main>
+
+<section class="slide" id="s-title" data-title="What this covers">
+  <h1>jnwb, interactively</h1>
+  <p class="lead">Electrophysiology analysis choices that change the answer, each one tested on a signal whose truth is known.</p>
+  <ul>
+    <li>Read an NWB file, and see what the library refuses to do.</li>
+    <li>Smoothing and latency. Where the logarithm goes.</li>
+    <li>Coherence versus wPLI. Spike-field consistency with few spikes.</li>
+    <li>Permutation floors and false discovery rate.</li>
+    <li>Laminar crossover, and time-frequency resolution.</li>
+  </ul>
+  <p class="note">All signals here are synthetic. Every number was computed beforehand with jnwb and NumPy; the controls choose among those results.</p>
+  <p class="note" id="provenance"></p>
+  <p class="note">Arrow keys move between slides.</p>
+</section>
+
+<section class="slide" id="s-file" data-title="From a file">
+  <h2>Start from the file</h2>
+  <p>jnwb is dataset-agnostic: it discovers what a file holds before doing anything with it. This is a synthetic tutorial file with known ground truth.</p>
+  <pre>import jnwb, jnwb.testing as jt
+
+jt.build_canonical_tutorial_nwb("tutorial.nwb")     # synthetic, known ground truth
+info = jnwb.inspect("tutorial.nwb")                 # what is in the file
+st   = jnwb.unit_spike_times("tutorial.nwb", 0)     # seconds</pre>
+  <div class="stats" id="file-stats"></div>
+  <div class="panel"><table class="stack"><tbody id="file-body"></tbody></table></div>
+</section>
+
+<section class="slide" id="s-refuse" data-title="Refusals">
+  <h2>A wrong input should stop, not pass through</h2>
+  <p>Real calls and what came back. Choose one.</p>
+  <div class="controls" id="ref-controls"></div>
+  <pre id="ref-call"></pre>
+  <div class="panel"><h3 id="ref-kind"></h3><p id="ref-message"></p></div>
+</section>
+
+<section class="slide" id="s-smooth" data-title="Smoothing and latency">
+  <h2>Your smoother moves your latency</h2>
+  <p>A firing rate steps from 5 to 40 Hz at time 0. The smoothed noiseless step shows what each kernel does to timing; the noisy trace is 40 simulated trials.</p>
+  <div class="quiz" data-answer="1">
+    <b>Predict first.</b> Which smoother shows a response before the event?
+    <div class="seg"><button type="button" data-option>causal exponential</button><button type="button" data-option>Gaussian</button><button type="button" data-option>neither</button></div>
+    <p class="answer"><span class="verdict"></span>The Gaussian is acausal: it averages future bins into the present. Its half-height stays at 0 ms, but its rise starts early. The causal filter never leads, and reaches half height about τ ln 2 late.</p>
+  </div>
+  <div class="controls" id="sm-controls"></div>
+  <div class="panel"><div class="legend" id="sm-legend"></div><div class="chart" id="sm-chart"></div></div>
+  <div class="stats" id="sm-stats"></div>
+</section>
+
+<section class="slide" id="s-db" data-title="Decibels">
+  <h2>Three ways to average a power ratio</h2>
+  <p>20,000 units, each with a true signal/baseline power ratio of 2 (3.01 dB). Each window is estimated from a few noisy trials.</p>
+  <div class="quiz" data-answer="2">
+    <b>Predict first.</b> With 2 trials per window, you average the ratios, then take the log. You get about…
+    <div class="seg"><button type="button" data-option>2 dB</button><button type="button" data-option>3 dB</button><button type="button" data-option>6 dB</button></div>
+    <p class="answer"><span class="verdict"></span>6 dB. The mean of 1/baseline is k/(k−1) times too large for k trials, so a noisy denominator inflates the mean ratio.</p>
+  </div>
+  <div class="controls" id="db-controls"></div>
+  <div class="stats" id="db-stats"></div>
+  <div class="panel"><h3>Per-unit dB values (dashed: truth)</h3><div class="chart" id="db-hist"></div></div>
+  <p class="note">Ratio of means recovers the truth in every setting. Mean of dB does so only when both windows are equally noisy, and across units with different true ratios it estimates a geometric mean. <code>aggregate_to_db</code> makes you name the estimator (<code>how=</code>) and takes the log once; choose by the quantity you mean.</p>
+</section>
+
+<section class="slide" id="s-mix" data-title="Zero-lag mixing">
+  <h2>Coherence is not connectivity</h2>
+  <p>Two channels of independent noise receive the same 8–12 Hz signal, scaled by m. At lag 0 that is what volume conduction or a shared reference looks like.</p>
+  <div class="quiz" data-answer="0">
+    <b>Predict first.</b> The shared signal arrives with no lag. What rises?
+    <div class="seg"><button type="button" data-option>coherence only</button><button type="button" data-option>wPLI only</button><button type="button" data-option>both</button></div>
+    <p class="answer"><span class="verdict"></span>Coherence only. wPLI weighs the imaginary part of the cross-spectrum, which zero-lag mixing does not have. Raw wPLI is biased above zero at any m; the debiased line stays near 0. Add a lag and both rise: wPLI cannot tell a delayed common input from a connection.</p>
+  </div>
+  <div class="controls" id="mix-controls"></div>
+  <div class="panel"><div class="legend" id="mix-legend"></div><div class="chart" id="mix-chart"></div><p class="note">Mean of 20 simulated 60 s recordings per point; both measures use 1 s segments (1 Hz bins).</p></div>
+  <div class="panel"><h3>600 ms of the two channels at m = 1.5, lag 0</h3><div class="chart" id="mix-example"></div></div>
+</section>
+
+<section class="slide" id="s-ppc" data-title="Few spikes">
+  <h2>Few spikes look locked</h2>
+  <p>Spike phases against an oscillation. The squared mean resultant length R² and pairwise phase consistency (PPC) estimate the same quantity. Lines are means over 2000 draws; bands cover 90%.</p>
+  <div class="quiz" data-answer="2">
+    <b>Predict first.</b> 5 spikes, no locking at all. The expected R² is about…
+    <div class="seg"><button type="button" data-option>0</button><button type="button" data-option>0.05</button><button type="button" data-option>0.2</button></div>
+    <p class="answer"><span class="verdict"></span>About 1/N = 0.2. PPC averages zero at any spike count, at the price of spread: single estimates can be negative.</p>
+  </div>
+  <div class="controls" id="ppc-controls"></div>
+  <div class="panel"><div class="legend" id="ppc-legend"></div><div class="chart" id="ppc-chart"></div></div>
+</section>
+
+<section class="slide" id="s-flip" data-title="Permutation floor">
+  <h2>A permutation test has a smallest possible p</h2>
+  <p>Paired differences from n sessions. <code>exact_sign_flip</code> flips the signs in all 2ⁿ ways and asks how often the mean is as extreme as the observed one.</p>
+  <div class="controls" id="flip-controls"></div>
+  <div class="stats" id="flip-stats"></div>
+  <div class="panel"><h3>Null distribution of the mean difference (lines: observed, ±)</h3><div class="chart" id="flip-hist"></div></div>
+  <p class="note" id="flip-note"></p>
+</section>
+
+<section class="slide" id="s-fdr" data-title="Many tests">
+  <h2>Many tests, controlled</h2>
+  <p>40 tests; the chosen number have a real effect (z = 3). Points are one simulated experiment, sorted by p. Benjamini–Hochberg accepts everything up to the last point above its line.</p>
+  <div class="controls" id="fdr-controls"></div>
+  <div class="panel"><div class="legend" id="fdr-legend"></div><div class="chart" id="fdr-chart"></div></div>
+  <div class="stats" id="fdr-stats"></div>
+  <div class="panel"><h3>Averages over 2000 experiments</h3><table><thead><tr><th>Rule</th><th>Any false discovery</th><th>False share of discoveries</th><th>Real effects found</th></tr></thead><tbody id="fdr-body"></tbody></table></div>
+</section>
+
+<section class="slide" id="s-lam" data-title="Laminar crossover">
+  <h2>Laminar crossover: accept, or refuse</h2>
+  <p>A synthetic 24-contact probe with gamma power superficial, beta power deep, and a true crossover at contact 11.5. <code>vflip</code> estimates it from the spectrum, or declines to. The generator's <code>snr</code> argument is a gain on the motif, not a ratio; the measured ratio is shown below.</p>
+  <div class="quiz" data-answer="0">
+    <b>Predict first.</b> At motif gain 3, how often does it return a crossover?
+    <div class="seg"><button type="button" data-option>never, in 40 recordings</button><button type="button" data-option>about half the time</button><button type="button" data-option>always</button></div>
+    <p class="answer"><span class="verdict"></span>Never: at that gain the motif is about a tenth of the background in SD, and the support score stays below threshold. On pure noise it also refuses.</p>
+  </div>
+  <div class="controls" id="lam-controls"></div>
+  <div class="stats" id="lam-stats"></div>
+  <div class="panel"><h3>First recording: relative power by contact, averaged over two bands</h3><div class="legend" id="lam-legend"></div><div class="chart" id="lam-profile"></div></div>
+  <div class="panel"><h3>Same recording by contact and frequency (dashed: estimate, when accepted)</h3><div class="chart" id="lam-heat"></div></div>
+  <div class="panel"><h3>Share of 40 recordings accepted</h3><div class="chart" id="lam-rate"></div></div>
+  <p class="note">Accepted is not exact: the median error over 5 s recordings is still above one contact at motif gain 30. Which layer a contact sits in still needs orientation and anatomy.</p>
+</section>
+
+<section class="slide" id="s-tfr" data-title="Time and frequency">
+  <h2>Time or frequency: choose your blur</h2>
+  <p>One 10 Hz burst, then two 80 ms bursts of 40 Hz with an 80 ms gap between them. Morlet wavelets with more cycles resolve frequency better and time worse. Faded cells are inside the cone of influence, where edges contaminate the estimate.</p>
+  <div class="controls" id="tfr-controls"></div>
+  <div class="stats" id="tfr-stats"></div>
+  <div class="panel"><div class="chart" id="tfr-signal"></div></div>
+  <div class="panel"><div class="chart" id="tfr-heat"></div></div>
+</section>
+
+<section class="slide" id="s-next" data-title="Try it">
+  <h2>Try it</h2>
+  <pre>pip install jnwb</pre>
+  <pre>import numpy as np, jnwb
+
+rng = np.random.default_rng(0)
+x, y = rng.normal(size=(2, 60000))
+common = rng.normal(size=60000)
+out = jnwb.wpli(x + common, y + common, fs=1000.0, freq_range_hz=(8.0, 12.0))
+print(out["wpli_debiased_sq"])      # near zero: the shared part has no lag</pre>
+  <ul>
+    <li><a href="https://hnxj.github.io/jnwb/">Dashboard</a></li>
+    <li><a href="https://jnwb.readthedocs.io/">Documentation</a></li>
+    <li><a href="https://github.com/HNXJ/jnwb">Source</a></li>
+    <li><a href="../jaxfne-interactive/">Companion deck: jaxfne, interactively</a></li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  <button type="button" id="prev">← Prev</button>
+  <div class="dots" id="dots"></div>
+  <span id="counter"></span>
+  <button type="button" id="next">Next →</button>
+</footer>
+<script src="../engine/deck.js"></script>
+<script src="data.js"></script>
+<script src="slides.js"></script>
+</body>
+</html>
