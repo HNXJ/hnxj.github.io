@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hnxj-labyrinth-registry-v1",
-  "updated": "2026-12-15",
+  "updated": "2026-12-25",
   "apps": [
     {
       "id": "jaxfne",
@@ -52,27 +52,27 @@
     },
     {
       "id": "slides-jnwb",
-      "title": "jnwb: Spike and Field",
-      "description": "Spike-field phase coupling by area and epoch from an omission session.",
-      "href": "https://hnxj.github.io/slides/jnwb/",
+      "title": "jnwb, interactively",
+      "description": "Analysis choices that change the answer, each on a signal with known truth.",
+      "href": "https://hnxj.github.io/slides/jnwb-interactive/",
       "status": "live",
       "reason": "Static slide deck on GitHub Pages.",
       "kind": "catalog",
       "provenance": "HNXJ/hnxj.github.io",
-      "updated": "2026-12-15",
-      "image": "../slides/jnwb/thumb.png"
+      "updated": "2026-12-25",
+      "image": "../slides/jnwb-interactive/thumb.png"
     },
     {
       "id": "slides-jaxfne",
-      "title": "JaxFNE: Spectrolaminar Dynamics",
-      "description": "Tensor-field neural equations, oscillations, and laminar LFP microcircuits.",
-      "href": "https://hnxj.github.io/slides/jaxfne/",
+      "title": "jaxfne, interactively",
+      "description": "From one model neuron to a laminar field readout, with the replication record.",
+      "href": "https://hnxj.github.io/slides/jaxfne-interactive/",
       "status": "live",
       "reason": "Static slide deck on GitHub Pages.",
       "kind": "catalog",
       "provenance": "HNXJ/hnxj.github.io",
-      "updated": "2026-12-15",
-      "image": "../slides/jaxfne/thumb.png"
+      "updated": "2026-12-25",
+      "image": "../slides/jaxfne-interactive/thumb.png"
     },
     {
       "id": "o38s",
