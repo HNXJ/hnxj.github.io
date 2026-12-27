@@ -30,11 +30,20 @@ window.PROJECTS = [
   {
     subject: "JaxFNE Research",
     name: "JaxFNE Research",
-    description: "Computational neuroscience research using JaxFNE: laminar visual omission and cortical circuit modeling (formerly Jomission).",
+    description: "Scientific Atlas & Portfolio Dashboard across 8 research series: jaxfne 0.5.19 10-seed reproducibility, 8/8 NWB/DANDI certification, Lean 4 proofs, and multiscale models.",
     url: "/jaxfne-research/",
     image: "/assets/images/keluminance.png",
     category: "webpage",
-    tags: ["project"]
+    tags: ["project", "dashboard"]
+  },
+  {
+    subject: "JaxFNE Research: Portfolio & Stats",
+    name: "JaxFNE Research: Portfolio & Stats",
+    description: "Interactive cross-series metrics, 0.5.19 10-seed distributions, NWB/DANDI freeze table, verified figures, and live work tracker.",
+    url: "/jaxfne-research/portfolio.html",
+    image: "/assets/images/keluminance.png",
+    category: "webpage",
+    tags: ["dashboard", "stats"]
   },
   {
     subject: "jchat",
