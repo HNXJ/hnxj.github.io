@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hnxj-labyrinth-registry-v1",
-  "updated": "2026-12-25",
+  "updated": "2026-12-27",
   "apps": [
     {
       "id": "jaxfne",
@@ -29,13 +29,25 @@
     {
       "id": "jaxfne-research",
       "title": "JaxFNE Research",
-      "description": "Computational neuroscience research using JaxFNE: laminar visual omission and cortical circuit modeling (formerly Jomission).",
+      "description": "Scientific Atlas & Portfolio Dashboard across 8 research series: jaxfne 0.5.19 10-seed reproducibility, 8/8 NWB/DANDI certification, Lean 4 proofs, and multiscale models.",
       "href": "https://hnxj.github.io/jaxfne-research/",
       "status": "live",
-      "reason": "Public project dashboard on GitHub Pages.",
+      "reason": "Public Scientific Atlas and Portfolio Dashboard on GitHub Pages.",
       "kind": "experiment",
       "provenance": "HNXJ/jaxfne-research",
-      "updated": "2026-12-15",
+      "updated": "2026-12-27",
+      "image": "../assets/images/keluminance.png"
+    },
+    {
+      "id": "jaxfne-research-portfolio",
+      "title": "JaxFNE Research: Portfolio & Stats",
+      "description": "Interactive cross-series metrics, 0.5.19 10-seed distributions, NWB/DANDI freeze table, verified figures, and live work tracker.",
+      "href": "https://hnxj.github.io/jaxfne-research/portfolio.html",
+      "status": "live",
+      "reason": "Public portfolio results and statistics dashboard on GitHub Pages.",
+      "kind": "experiment",
+      "provenance": "HNXJ/jaxfne-research",
+      "updated": "2026-12-27",
       "image": "../assets/images/keluminance.png"
     },
     {

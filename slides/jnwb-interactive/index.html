@@ -75,7 +75,7 @@ st   = jnwb.unit_spike_times("tutorial.nwb", 0)     # seconds</pre>
   <div class="controls" id="db-controls"></div>
   <div class="stats" id="db-stats"></div>
   <div class="panel"><h3>Per-unit dB values (dashed: truth)</h3><div class="chart" id="db-hist"></div></div>
-  <p class="note">Ratio of means recovers the truth in every setting. Mean of dB does so only when both windows are equally noisy, and across units with different true ratios it estimates a geometric mean. <code>aggregate_to_db</code> makes you name the estimator (<code>how=</code>) and takes the log once; choose by the quantity you mean.</p>
+  <p class="note">Ratio of means recovers the truth in every setting. Mean of dB does so only when both windows are equally noisy, and across units with different true ratios it estimates a geometric mean. <code>aggregate_to_db</code> makes you name the estimator (<code>how=</code>) and takes the log once; choose by the quantity you mean. On real spectra, k counts independent estimates (trials × tapers), and the inflation is larger still near 0 Hz, near Nyquist and on steep spectra.</p>
 </section>
 
 <section class="slide" id="s-mix" data-title="Zero-lag mixing">
